@@ -5,13 +5,17 @@ const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 const prisma = new PrismaClient();
 
+// Aynı rakibe karşı bekleme süresi (5 dakika)
+const DUEL_COOLDOWN_MS = 5 * 60 * 1000;
+const duelCooldowns = new Map();
+
 router.use(authMiddleware);
 
 // 1. POMODORO TAMAMLA, XP VE GÜNLÜK SERİ (STREAK) KAZAN (POST /api/game/complete-session)
 router.post('/complete-session', async (req, res) => {
   try {
     const { duration } = req.body;
-    const sessionDuration = parseInt(duration) || 25;
+    const sessionDuration = parseInt(duration, 10) || 25;
     const xpEarned = sessionDuration * 2;
 
     const user = await prisma.user.findUnique({
@@ -28,7 +32,7 @@ router.post('/complete-session', async (req, res) => {
     let newStreak = user.streak;
 
     if (!user.lastStudyDate) {
-      newStreak = 1; // İlk çalışma
+      newStreak = 1;
     } else {
       const lastDate = new Date(
         user.lastStudyDate.getFullYear(),
@@ -38,11 +42,10 @@ router.post('/complete-session', async (req, res) => {
       const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
 
       if (diffDays === 1) {
-        newStreak += 1; // Dün de çalışmış, seri devam ediyor
+        newStreak += 1;
       } else if (diffDays > 1) {
-        newStreak = 1; // Ara vermiş, seri sıfırlandı
+        newStreak = 1;
       }
-      // diffDays === 0 ise bugün zaten çalışmış, streak aynı kalır
     }
 
     const [session, updatedUser] = await prisma.$transaction([
@@ -73,7 +76,9 @@ router.post('/complete-session', async (req, res) => {
     ]);
 
     res.json({
-      message: leveledUp ? `Tebrikler! Seviye ${newLevel} oldun!` : `+${xpEarned} XP kazandın!`,
+      message: leveledUp
+        ? `Tebrikler! Seviye ${newLevel} oldun!`
+        : `+${xpEarned} XP kazandın!`,
       xpEarned,
       leveledUp,
       user: updatedUser,
@@ -142,15 +147,31 @@ router.get('/lobby', async (req, res) => {
   }
 });
 
-// 4. ZAR DESTEKLİ ASENKRON DÜELLO (POST /api/game/duel)
+// 4. DENGELENMİŞ ZAR DESTEKLİ ASENKRON DÜELLO (POST /api/game/duel)
 router.post('/duel', async (req, res) => {
   try {
     const { targetUserId } = req.body;
     const attackerId = req.user.userId;
-    const defenderId = parseInt(targetUserId);
+    const defenderId = parseInt(targetUserId, 10);
 
     if (!defenderId || attackerId === defenderId) {
       return res.status(400).json({ error: 'Geçerli bir rakip seçmelisiniz.' });
+    }
+
+    // Anti-Farm Katmanı 2: Aynı rakibe karşı bekleme süresi kontrolü
+    const cooldownKey = `${attackerId}-${defenderId}`;
+    const lastDuelTime = duelCooldowns.get(cooldownKey);
+    if (lastDuelTime) {
+      const elapsed = Date.now() - lastDuelTime;
+      if (elapsed < DUEL_COOLDOWN_MS) {
+        const remainingSec = Math.ceil((DUEL_COOLDOWN_MS - elapsed) / 1000);
+        const mins = Math.floor(remainingSec / 60);
+        const secs = remainingSec % 60;
+        const timeText = mins > 0 ? `${mins} dk ${secs} sn` : `${secs} sn`;
+        return res.status(429).json({
+          error: `Aynı rakibe tekrar saldırmak için ${timeText} beklemelisin.`,
+        });
+      }
     }
 
     const [attacker, defender] = await Promise.all([
@@ -162,59 +183,111 @@ router.post('/duel', async (req, res) => {
       return res.status(404).json({ error: 'Rakip oyuncu bulunamadı.' });
     }
 
-    // Aynı lobide olma kontrolü
     if (!attacker.lobbyCode || attacker.lobbyCode !== defender.lobbyCode) {
-      return res.status(403).json({ error: 'Sadece aynı lobideki arkadaşlarınla düello yapabilirsin.' });
+      return res.status(403).json({
+        error: 'Sadece aynı lobideki arkadaşlarınla düello yapabilirsin.',
+      });
     }
 
     // Koruma Kalkanı Kontrolü (En az 20 XP şartı)
     if (attacker.xp < 20) {
-      return res.status(400).json({ error: 'Düello başlatmak için en az 20 XP sahibi olmalısın.' });
+      return res.status(400).json({
+        error: 'Düello başlatmak için en az 20 XP sahibi olmalısın.',
+      });
     }
     if (defender.xp < 20) {
-      return res.status(400).json({ error: 'Rakibin Koruma Kalkanı aktif (20 XP altı oyunculara saldırılamaz).' });
+      return res.status(400).json({
+        error: 'Rakibin Koruma Kalkanı aktif (20 XP altı oyunculara saldırılamaz).',
+      });
     }
 
-    // Savaş Matematiği: (Level * 15) + Zar (1 - 40)
-    const attackerRoll = Math.floor(Math.random() * 40) + 1;
-    const defenderRoll = Math.floor(Math.random() * 40) + 1;
+    // Savaş Matematiği: (Level * 7) + min(Streak * 3, 15) + Zar (1 - 100)
+    const attackerLevelBonus = attacker.level * 7;
+    const defenderLevelBonus = defender.level * 7;
 
-    const attackerPower = attacker.level * 15 + attackerRoll;
-    const defenderPower = defender.level * 15 + defenderRoll;
+    const attackerStreakBonus = Math.min((attacker.streak || 0) * 3, 15);
+    const defenderStreakBonus = Math.min((defender.streak || 0) * 3, 15);
+
+    const attackerRoll = Math.floor(Math.random() * 100) + 1;
+    const defenderRoll = Math.floor(Math.random() * 100) + 1;
+
+    const attackerPower = attackerLevelBonus + attackerStreakBonus + attackerRoll;
+    const defenderPower = defenderLevelBonus + defenderStreakBonus + defenderRoll;
 
     const attackerWon = attackerPower >= defenderPower;
 
-    // XP Değişimleri
-    const attackerNewXp = Math.max(0, attacker.xp + (attackerWon ? 20 : -15));
-    const defenderNewXp = Math.max(0, defender.xp + (attackerWon ? -10 : 10));
+    // Anti-Farm Katmanı 1: Sıfır Toplamlı Asimetrik XP Transferi
+    const winner = attackerWon ? attacker : defender;
+    const loser = attackerWon ? defender : attacker;
+    const winnerLead = winner.level - loser.level;
+
+    let baseTransfer = 15;
+    if (winnerLead > 0) {
+      // Favori kazandı -> Seviye farkı büyüdükçe ödül düşer (min 5 XP)
+      baseTransfer = Math.max(5, 15 - winnerLead * 3);
+    } else if (winnerLead < 0) {
+      // Sürpriz zafer -> Seviye farkı büyüdükçe ödül artar (maks 30 XP)
+      baseTransfer = Math.min(30, 15 + Math.abs(winnerLead) * 4);
+    }
+
+    // Enflasyonu önlemek için transfer miktarı kaybedenin elindeki XP'yi aşamaz
+    const xpTransfer = Math.min(loser.xp, baseTransfer);
+
+    const attackerNewXp = attackerWon
+      ? attacker.xp + xpTransfer
+      : attacker.xp - xpTransfer;
+    const defenderNewXp = attackerWon
+      ? defender.xp - xpTransfer
+      : defender.xp + xpTransfer;
 
     const attackerNewLevel = Math.floor(attackerNewXp / 100) + 1;
     const defenderNewLevel = Math.floor(defenderNewXp / 100) + 1;
 
-    // İki oyuncunun XP ve Level'ını tek işlemde (Transaction) güncelle
     const [updatedAttacker, updatedDefender] = await prisma.$transaction([
       prisma.user.update({
         where: { id: attackerId },
         data: { xp: attackerNewXp, level: attackerNewLevel },
-        select: { id: true, username: true, xp: true, level: true },
+        select: { id: true, username: true, xp: true, level: true, streak: true },
       }),
       prisma.user.update({
         where: { id: defenderId },
         data: { xp: defenderNewXp, level: defenderNewLevel },
-        select: { id: true, username: true, xp: true, level: true },
+        select: { id: true, username: true, xp: true, level: true, streak: true },
       }),
     ]);
+
+    // Bekleme süresini kaydet
+    duelCooldowns.set(cooldownKey, Date.now());
+
+    const isUpset = winnerLead < 0;
+    const message = attackerWon
+      ? isUpset
+        ? `Büyük Sürpriz! Kendinden güçlü ${defender.username} yenildi. +${xpTransfer} XP kazandın!`
+        : `Zafer! ${defender.username} yenildi. +${xpTransfer} XP kazandın!`
+      : `Bozgun! ${defender.username} savunmayı kazandı. -${xpTransfer} XP kaybettin.`;
 
     res.json({
       winner: attackerWon ? updatedAttacker.username : updatedDefender.username,
       attackerWon,
+      xpTransfer,
+      isUpset,
       details: {
-        attacker: { username: attacker.username, levelBonus: attacker.level * 15, roll: attackerRoll, totalPower: attackerPower },
-        defender: { username: defender.username, levelBonus: defender.level * 15, roll: defenderRoll, totalPower: defenderPower },
+        attacker: {
+          username: attacker.username,
+          levelBonus: attackerLevelBonus,
+          streakBonus: attackerStreakBonus,
+          roll: attackerRoll,
+          totalPower: attackerPower,
+        },
+        defender: {
+          username: defender.username,
+          levelBonus: defenderLevelBonus,
+          streakBonus: defenderStreakBonus,
+          roll: defenderRoll,
+          totalPower: defenderPower,
+        },
       },
-      message: attackerWon
-        ? `Zafer! ${defender.username} yenildi. +20 XP yağmaladın!`
-        : `Bozgun! ${defender.username} savunmayı kazandı. -15 XP kaybettin.`,
+      message,
       attacker: updatedAttacker,
       defender: updatedDefender,
     });
