@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  username      String
+  email         String         @unique
+  passwordHash  String
+  xp            Int            @default(0)
+  level         Int            @default(1)
+  streak        Int            @default(0)
+  lastStudyDate DateTime?
+  lobbyCode     String?        //koyduğumuz soru işareti alanın boş olabileceğini söylüyor
+  createdAt     DateTime       @default(now())
+  tasks         Task[]
+  sessions      StudySession[]
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StudySession {
+  id          Int      @id @default(autoincrement())
+  duration    Int      // Dakika cinsinden süre (Örn: 25)
+  xpEarned    Int      // Kazanılan XP
+  completedAt DateTime @default(now())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

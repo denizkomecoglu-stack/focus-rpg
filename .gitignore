@@ -1,4 +1,13 @@
+# Bağımlılıklar
 node_modules/
+
+# Gizli ortam değişkenleri (ASLA pushlanmamalı)
 .env
+server/.env
+client/.env
+
+# Build ve sistem dosyaları
 dist/
+client/dist/
 .DS_Store
+*.log
