@@ -77,20 +77,20 @@ router.post('/complete-session', async (req, res) => {
 
     res.json({
       message: leveledUp
-        ? `Tebrikler! Seviye ${newLevel} oldun!`
-        : `+${xpEarned} XP kazandın!`,
+        ? `Leveled up! Your now level ${newLevel} !`
+        : `+${xpEarned} XP earned!`,
       xpEarned,
       leveledUp,
       user: updatedUser,
       session,
     });
   } catch (error) {
-    console.error('Oturum tamamlama hatası:', error);
-    res.status(500).json({ error: 'XP kaydedilemedi.' });
+    console.error('Session completion error:', error);
+    res.status(500).json({ error: 'XP could not be saved.' });
   }
 });
 
-// 2. İSTATİSTİKLERİ GETİR (GET /api/game/stats)
+// 2. STATISTICS GET (GET /api/game/stats)
 router.get('/stats', async (req, res) => {
   try {
     const sessions = await prisma.studySession.findMany({
@@ -108,8 +108,8 @@ router.get('/stats', async (req, res) => {
       recentSessions: sessions,
     });
   } catch (error) {
-    console.error('İstatistik hatası:', error);
-    res.status(500).json({ error: 'İstatistikler alınamadı.' });
+    console.error('Statistics error:', error);
+    res.status(500).json({ error: 'Could not fetch statistics.' });
   }
 });
 
@@ -142,8 +142,8 @@ router.get('/lobby', async (req, res) => {
       members,
     });
   } catch (error) {
-    console.error('Lobi getirme hatası:', error);
-    res.status(500).json({ error: 'Lobi bilgileri alınamadı.' });
+    console.error('Lobby fetching error:', error);
+    res.status(500).json({ error: 'Could not fetch lobby information.' });
   }
 });
 
@@ -155,7 +155,7 @@ router.post('/duel', async (req, res) => {
     const defenderId = parseInt(targetUserId, 10);
 
     if (!defenderId || attackerId === defenderId) {
-      return res.status(400).json({ error: 'Geçerli bir rakip seçmelisiniz.' });
+      return res.status(400).json({ error: 'Please select a valid opponent.' });
     }
 
     // Anti-Farm Katmanı 2: Aynı rakibe karşı bekleme süresi kontrolü
@@ -167,9 +167,9 @@ router.post('/duel', async (req, res) => {
         const remainingSec = Math.ceil((DUEL_COOLDOWN_MS - elapsed) / 1000);
         const mins = Math.floor(remainingSec / 60);
         const secs = remainingSec % 60;
-        const timeText = mins > 0 ? `${mins} dk ${secs} sn` : `${secs} sn`;
+        const timeText = mins > 0 ? `${mins} min ${secs} sec` : `${secs} sec`;
         return res.status(429).json({
-          error: `Aynı rakibe tekrar saldırmak için ${timeText} beklemelisin.`,
+          error: `You need to wait ${timeText} before attacking again.`,
         });
       }
     }
@@ -180,24 +180,24 @@ router.post('/duel', async (req, res) => {
     ]);
 
     if (!defender) {
-      return res.status(404).json({ error: 'Rakip oyuncu bulunamadı.' });
+      return res.status(404).json({ error: 'Opponent not found.' });
     }
 
     if (!attacker.lobbyCode || attacker.lobbyCode !== defender.lobbyCode) {
       return res.status(403).json({
-        error: 'Sadece aynı lobideki arkadaşlarınla düello yapabilirsin.',
+        error: 'You can only duel with friends in the same lobby.',
       });
     }
 
     // Koruma Kalkanı Kontrolü (En az 20 XP şartı)
     if (attacker.xp < 20) {
       return res.status(400).json({
-        error: 'Düello başlatmak için en az 20 XP sahibi olmalısın.',
+        error: 'You need at least 20 XP to start a duel.',
       });
     }
     if (defender.xp < 20) {
       return res.status(400).json({
-        error: 'Rakibin Koruma Kalkanı aktif (20 XP altı oyunculara saldırılamaz).',
+        error: 'Your opponent\'s shield is active (players with less than 20 XP cannot be attacked).',
       });
     }
 
@@ -262,9 +262,9 @@ router.post('/duel', async (req, res) => {
     const isUpset = winnerLead < 0;
     const message = attackerWon
       ? isUpset
-        ? `Büyük Sürpriz! Kendinden güçlü ${defender.username} yenildi. +${xpTransfer} XP kazandın!`
-        : `Zafer! ${defender.username} yenildi. +${xpTransfer} XP kazandın!`
-      : `Bozgun! ${defender.username} savunmayı kazandı. -${xpTransfer} XP kaybettin.`;
+        ? `Big surprise! You defeated the stronger ${defender.username}. +${xpTransfer} XP gained!`
+        : `Victory! You defeated ${defender.username}. +${xpTransfer} XP gained!`
+      : `Defeat! ${defender.username} defended successfully. -${xpTransfer} XP lost.`;
 
     res.json({
       winner: attackerWon ? updatedAttacker.username : updatedDefender.username,
@@ -292,8 +292,8 @@ router.post('/duel', async (req, res) => {
       defender: updatedDefender,
     });
   } catch (error) {
-    console.error('Düello hatası:', error);
-    res.status(500).json({ error: 'Düello gerçekleştirilemedi.' });
+    console.error('Duel error:', error);
+    res.status(500).json({ error: 'Could not initiate duel.' });
   }
 });
 

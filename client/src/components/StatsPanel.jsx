@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 function formatDate(dateString) {
   if (!dateString) return 'No date';
   try {
-    return new Date(dateString).toLocaleString('tr-TR', {
+    return new Date(dateString).toLocaleString('eu-US', {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
@@ -106,7 +106,7 @@ export default function StatsPanel() {
           <div className="text-2xl font-bold text-amber-400">
             {user?.streak || 0}
           </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Aktif Seri</div>
+          <div className="text-[10px] text-slate-500 mt-0.5">Active Streak</div>
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">

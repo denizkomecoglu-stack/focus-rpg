@@ -272,7 +272,7 @@ export default function Timer() {
         >
           {isRunning ? (
             <>
-              <Pause className="w-4 h-4" /> DURAKLAT
+              <Pause className="w-4 h-4" /> PAUSE SESSION
             </>
           ) : (
             <>

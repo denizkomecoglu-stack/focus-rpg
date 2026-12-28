@@ -57,7 +57,7 @@ router.post('/register', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Register hatası:', error);
+    console.error('Register error:', error);
     res.status(500).json({ error: 'Internal Server Error.' });
   }
 });
@@ -96,7 +96,7 @@ router.post('/login', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Login hatası:', error);
+    console.error('Login error:', error);
     res.status(500).json({ error: 'Internal server error.' });
   }
 });

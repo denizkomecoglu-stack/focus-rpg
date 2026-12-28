@@ -132,7 +132,7 @@ export default function CompanionCard() {
                 LVL {user?.level || 1}
               </div>
               <div className="text-[10px] text-slate-400 mt-1">
-                Power: +{(user?.level || 1) * 15}
+                Power: +{(user?.level || 1) * 7 + Math.min((user?.streak || 0) * 3, 15)}
               </div>
             </div>
           )}
@@ -145,7 +145,7 @@ export default function CompanionCard() {
           <p className="text-xs text-slate-400 mt-1 leading-relaxed">
             {mode === 'plant'
               ? currentStage.desc
-              : `Düello seviye bonusun +${(user?.level || 1) * 15}. Her 100 XP'de savaş gücün artar.`}
+              : `Duel level bonus +${(user?.level || 1) * 7}. Every 100 xp your battle power increases.`}
           </p>
 
           <div className="mt-3">

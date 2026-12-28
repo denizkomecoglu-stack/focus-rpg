@@ -30,7 +30,7 @@ export default function Login() {
       login(res.data.token, res.data.user);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Bağlantı hatası oluştu.');
+      setError(err.response?.data?.error || 'Connection error.');
     } finally {
       setSubmitting(false);
     }
@@ -48,7 +48,7 @@ export default function Login() {
             FOCUS<span className="text-indigo-400">RPG</span>
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Odaklan, XP kazan, seviye atla.
+            Focus, earn XP, level up.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export default function Login() {
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Giriş Yap
+            Log In
           </button>
           <button
             type="button"
@@ -74,7 +74,7 @@ export default function Login() {
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Kayıt Ol
+            Sign Up
           </button>
         </div>
 
@@ -91,7 +91,7 @@ export default function Login() {
           {isRegister && (
             <div>
               <label className="block text-xs font-mono text-slate-400 mb-1.5">
-                KAHRAMAN ADI
+                HERO NAME
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
@@ -109,7 +109,7 @@ export default function Login() {
 
           <div>
             <label className="block text-xs font-mono text-slate-400 mb-1.5">
-              E-POSTA
+              EMAIL
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
@@ -126,7 +126,7 @@ export default function Login() {
 
           <div>
             <label className="block text-xs font-mono text-slate-400 mb-1.5">
-              ŞİFRE
+              PASSWORD
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
@@ -148,10 +148,10 @@ export default function Login() {
             className="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-mono font-semibold py-3 rounded-xl transition cursor-pointer"
           >
             {submitting
-              ? 'Yükleniyor...'
+              ? 'Loading...'
               : isRegister
-              ? 'Maceraya Katıl'
-              : 'Maceraya Başla'}
+              ? 'Join the Adventure'
+              : 'Start the Adventure'}
           </button>
         </form>
       </div>
