@@ -11,7 +11,7 @@ const STAGES = [
   },
   {
     id: 2,
-    short: '2. Seed',
+    short: '2. Sprout',
     title: 'Growing Focus Seedling',
     desc: 'Leaves are growing, your work discipline is taking root!',
   },
@@ -31,7 +31,7 @@ const STAGES = [
 
 function PixelPlantSVG({ stage }) {
   return (
-    <svg viewBox="0 0 16 16" className="w-20 h-20" style={{ imageRendering: 'pixelated' }}>
+    <svg viewBox="0 0 16 16" className="w-14 h-14" style={{ imageRendering: 'pixelated' }}>
       {/* Saksı */}
       <rect x="5" y="12" width="6" height="3" fill="#b45309" />
       <rect x="4" y="11" width="8" height="1" fill="#d97706" />
@@ -150,7 +150,7 @@ export default function CompanionCard() {
           <div className="mt-2">
             <div className="flex items-center justify-between text-[10px] font-mono mb-1">
               <span className="text-slate-400">Evolution</span>
-              <span className="text-emerald-400 font-semibold">%{xpProgress}</span>
+              <span className="text-emerald-400 font-semibold">{xpProgress}%</span>
             </div>
             <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div
