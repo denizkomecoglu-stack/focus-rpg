@@ -14,13 +14,18 @@ router.use(authMiddleware);
 // 1. POMODORO TAMAMLA, XP VE GÜNLÜK SERİ (STREAK) KAZAN (POST /api/game/complete-session)
 router.post('/complete-session', async (req, res) => {
   try {
-    const { duration } = req.body;
-    const sessionDuration = parseInt(duration, 10) || 25;
-    const xpEarned = sessionDuration * 2;
+    const { duration, tabProtection = true } = req.body;
+    const parsedDuration = parseInt(duration, 10) || 25;
+    const sessionDuration = Math.min(120, Math.max(10, parsedDuration));
+    const xpRate = tabProtection === false ? 1 : 2; // Strict: 2 XP/min, Relaxed: 1 XP/min
+    const xpEarned = sessionDuration * xpRate;
 
     const user = await prisma.user.findUnique({
       where: { id: req.user.userId },
     });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.'});
+    }
 
     const newXp = user.xp + xpEarned;
     const newLevel = Math.floor(newXp / 100) + 1;
@@ -77,7 +82,7 @@ router.post('/complete-session', async (req, res) => {
 
     res.json({
       message: leveledUp
-        ? `Leveled up! Your now level ${newLevel} !`
+        ? `Leveled up! You're now level ${newLevel} !`
         : `+${xpEarned} XP earned!`,
       xpEarned,
       leveledUp,

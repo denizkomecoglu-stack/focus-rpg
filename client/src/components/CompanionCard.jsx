@@ -82,6 +82,9 @@ export default function CompanionCard() {
   const xpProgress = (user?.xp || 0) % 100;
   const stageIndex = Math.min(3, Math.floor(xpProgress / 25));
   const currentStage = STAGES[stageIndex];
+  const levelBonus = (user?.level || 1) * 7;
+  const streakBonus = Math.min((user?.streak || 0) * 3, 15);
+  const basePower = levelBonus + streakBonus;
 
   return (
     <section className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg shrink-0">
