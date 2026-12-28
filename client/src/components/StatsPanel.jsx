@@ -69,102 +69,83 @@ export default function StatsPanel() {
   );
 
   return (
-    <div className="space-y-5">
-      {/* Üst Özet Kartları */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono">
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-[11px] mb-1.5">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Kompakt 4 Özet Kartı */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono shrink-0">
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+          <div className="flex items-center justify-between text-slate-400 text-[10px] mb-1">
             <span>Pomodoro</span>
-            <CheckCircle2 className="w-4 h-4 text-indigo-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400" />
           </div>
-          <div className="text-2xl font-bold text-white">
-            {stats.totalSessions}
+          <div className="text-lg font-bold text-white">{stats.totalSessions}</div>
+        </div>
+
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+          <div className="flex items-center justify-between text-slate-400 text-[10px] mb-1">
+            <span>Last 10 Sessions</span>
+            <Clock className="w-3.5 h-3.5 text-cyan-400" />
           </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">
-            Completed Sessions
+          <div className="text-lg font-bold text-white">
+            {totalMinutes} <span className="text-[11px] text-slate-400">min</span>
           </div>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-[11px] mb-1.5">
-            <span>Recent Duration</span>
-            <Clock className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div className="text-2xl font-bold text-white">
-            {totalMinutes} <span className="text-xs text-slate-400">min</span>
-          </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">
-            Total of Last 10 Sessions
-          </div>
-        </div>
-
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-[11px] mb-1.5">
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+          <div className="flex items-center justify-between text-slate-400 text-[10px] mb-1">
             <span>Daily Streak</span>
-            <Flame className="w-4 h-4 text-amber-400" />
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
           </div>
-          <div className="text-2xl font-bold text-amber-400">
-            {user?.streak || 0}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Active Streak</div>
+          <div className="text-lg font-bold text-amber-400">{user?.streak || 0}</div>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-[11px] mb-1.5">
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+          <div className="flex items-center justify-between text-slate-400 text-[10px] mb-1">
             <span>Total XP</span>
-            <Trophy className="w-4 h-4 text-emerald-400" />
+            <Trophy className="w-3.5 h-3.5 text-emerald-400" />
           </div>
-          <div className="text-2xl font-bold text-emerald-400">
-            {user?.xp || 0}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-0.5">
-            Level {user?.level || 1}
-          </div>
+          <div className="text-lg font-bold text-emerald-400">{user?.xp || 0}</div>
         </div>
       </div>
 
-      {/* Hata Mesajı */}
       {error && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/40 text-rose-300 text-[11px] font-mono flex items-center gap-2 shrink-0">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Son 10 Oturum Başlığı ve Yenileme */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-indigo-400" />
-          Recent Work Sessions
+      <div className="flex items-center justify-between shrink-0">
+        <h3 className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <BarChart3 className="w-3.5 h-3.5 text-indigo-400" />
+          Recent Focus Sessions
         </h3>
         <button
           type="button"
           onClick={fetchStats}
           disabled={loading}
-          className="text-xs font-mono text-slate-400 hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer"
+          className="text-[11px] font-mono text-slate-400 hover:text-white flex items-center gap-1 px-2 py-1 rounded-md bg-slate-950 border border-slate-800 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>
 
-      {/* İçerik */}
       {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-slate-500">
+        <div className="py-10 text-center font-mono text-xs text-slate-500">
           Session history is loading...
         </div>
       ) : stats.recentSessions.length === 0 ? (
-        <div className="py-12 px-4 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
-          <Clock className="w-8 h-8 text-slate-600 mx-auto mb-2.5" />
+        <div className="py-10 px-4 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
+          <Clock className="w-7 h-7 text-slate-600 mx-auto mb-2" />
           <p className="font-mono text-xs text-slate-400">
-            No completed focus sessions yet. Finish your first session from the counter on the left!
+            You don't have any completed focus sessions yet.
           </p>
         </div>
       ) : (
         <>
-          {/* Mini Bar Grafiği */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-            <div className="flex items-end gap-2 h-24">
+          {/* Kompakt Bar Grafiği */}
+          <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 shrink-0">
+            <div className="flex items-end gap-2 h-16">
               {[...stats.recentSessions].reverse().map((session, i) => {
                 const dur = Number(session.duration) || 25;
                 const heightPct = Math.max(20, Math.round((dur / maxDuration) * 100));
@@ -172,13 +153,13 @@ export default function StatsPanel() {
                   <div
                     key={session.id || i}
                     title={`${dur} dk • ${formatDate(session.completedAt || session.createdAt)}`}
-                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                    className="flex-1 flex flex-col items-center gap-1 h-full justify-end"
                   >
                     <div
-                      className="w-full max-w-[32px] rounded-t-md bg-gradient-to-t from-indigo-600 to-cyan-400 transition-all"
+                      className="w-full max-w-[26px] rounded-t bg-gradient-to-t from-indigo-600 to-cyan-400 transition-all"
                       style={{ height: `${heightPct}%` }}
                     />
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-[9px] font-mono text-slate-500">
                       {dur}d
                     </span>
                   </div>
@@ -187,29 +168,29 @@ export default function StatsPanel() {
             </div>
           </div>
 
-          {/* Oturum Listesi */}
-          <ul className="space-y-2">
+          {/* Kendi İçinde Kayan Oturum Geçmişi */}
+          <ul className="flex-1 overflow-y-auto custom-scroll pr-1 space-y-1.5 min-h-0">
             {stats.recentSessions.map((session, idx) => (
               <li
                 key={session.id || idx}
-                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono"
+                className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
-                    <Zap className="w-4 h-4" />
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+                    <Zap className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-slate-100 font-semibold">
+                    <div className="text-slate-100 font-semibold text-xs">
                       Focus Session ({session.duration || 25} Dk)
                     </div>
-                    <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                    <div className="text-[10px] text-slate-500 flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {formatDate(session.completedAt || session.createdAt)}
                     </div>
                   </div>
                 </div>
 
-                <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold shrink-0">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-[11px] shrink-0">
                   +{session.xpEarned || 50} XP
                 </span>
               </li>
@@ -220,4 +201,3 @@ export default function StatsPanel() {
     </div>
   );
 }
-

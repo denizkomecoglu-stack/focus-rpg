@@ -26,7 +26,7 @@ const MODES = {
   break: {
     id: 'break',
     label: '5 Min',
-    sub: '(Mola)',
+    sub: '(Break)',
     badge: 'Break Mode (No XP)',
     seconds: 5 * 60,
     durationPayload: 0,
@@ -175,148 +175,147 @@ export default function Timer() {
   };
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      {/* Üst Başlık */}
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-indigo-400" />
-          <h2 className="text-xs font-mono font-bold tracking-wider text-slate-200 uppercase">
-            Focus Timer (Pomodoro)
-          </h2>
+    <section className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex-1 flex flex-col justify-between gap-2.5">
+      {/* Üst Başlık + Modlar */}
+      <div className="space-y-2 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-slate-200 uppercase truncate">
+              Focus Timer (Pomodoro)
+            </h2>
+          </div>
+
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 whitespace-nowrap shrink-0">
+            {currentMode.badge}
+          </span>
         </div>
 
-        <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
-          {currentMode.badge}
-        </span>
+        <div className="grid grid-cols-3 gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 font-mono text-[11px]">
+          {Object.values(MODES).map((m) => {
+            const active = modeKey === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => handleModeChange(m.id)}
+                className={`py-1.5 px-2 rounded-md transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-indigo-600 text-white font-semibold shadow'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {m.id === 'demo' && <Zap className="w-3 h-3 text-amber-300 shrink-0" />}
+                <span>{m.label}</span>
+                <span className="text-[10px] opacity-75 hidden sm:inline">
+                  ({m.sub})
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Mod Seçim Sekmeleri */}
-      <div className="grid grid-cols-3 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1 mb-4 font-mono text-xs">
-        {Object.values(MODES).map((m) => {
-          const active = modeKey === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => handleModeChange(m.id)}
-              className={`py-2 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer ${
-                active
-                  ? 'bg-indigo-600 text-white font-semibold shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {m.id === 'demo' && <Zap className="w-3 h-3 text-amber-300" />}
-              <span>{m.label}</span>
-              <span className="text-[10px] opacity-80 hidden sm:inline">
-                {m.sub}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Büyük Dijital Ekran */}
-      <div className="bg-slate-950 border border-slate-800/90 rounded-2xl py-8 px-4 text-center mb-4">
-        <div className="text-5xl sm:text-6xl font-mono font-bold tracking-widest text-white tabular-nums">
+      {/* Dijital Ekran (Esnek merkez) */}
+      <div className="flex-1 bg-slate-950 border border-slate-800/90 rounded-xl py-3 px-4 flex flex-col items-center justify-center min-h-[92px]">
+        <div className="text-4xl xl:text-5xl font-mono font-bold tracking-widest text-white tabular-nums leading-none">
           {formatTime(timeLeft)}
         </div>
-        <div className="mt-3 flex items-center justify-center gap-2 text-xs font-mono text-slate-400">
+        <div className="mt-2 flex items-center justify-center gap-2 text-[11px] font-mono text-slate-400">
           <span
-            className={`w-2 h-2 rounded-full ${
-              isRunning
-                ? 'bg-emerald-400 animate-pulse'
-                : 'bg-indigo-400'
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              isRunning ? 'bg-emerald-400 animate-pulse' : 'bg-indigo-400'
             }`}
           />
-          <span>
+          <span className="truncate">
             {saving
-              ? 'Saving XP...'
+              ? 'XP Saving...'
               : isRunning
               ? currentMode.rewardsXp
-                ? 'Focusing — Don\'t switch tabs!'
-                : 'Break active — Taking a break'
-              : 'Ready — Start your focus session'}
+                ? 'Focus Mode — Don\'t Disturb'
+                : 'Break Time — Resting'
+              : 'Ready — Start Your Task'}
           </span>
         </div>
       </div>
 
-      {/* Bildirim / Uyarı Alanı */}
-      {feedback && (
-        <div
-          className={`mb-4 p-3 rounded-xl border text-xs font-mono flex items-center gap-2 ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/40 text-rose-300'
-          }`}
-        >
-          {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-          )}
-          <span>{feedback.text}</span>
-        </div>
-      )}
-
-      {/* Aksiyon Butonları */}
-      <div className="flex items-center gap-2.5 mb-4">
-        <button
-          type="button"
-          onClick={handleToggleStart}
-          disabled={saving}
-          className={`flex-1 py-3 px-4 rounded-xl font-mono text-sm font-bold tracking-wide flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 ${
-            isRunning
-              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20'
-          }`}
-        >
-          {isRunning ? (
-            <>
-              <Pause className="w-4 h-4" /> PAUSE SESSION
-            </>
-          ) : (
-            <>
-              <Play className="w-4 h-4" /> FOCUS SESSION
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          className="py-3 px-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 transition cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" /> RESET
-        </button>
-      </div>
-
-      {/* Alt Bar: Sekme Koruması */}
-      <div className="flex items-center justify-between bg-slate-950/80 border border-slate-800/80 rounded-xl px-3.5 py-2.5 text-xs font-mono">
-        <div className="flex items-center gap-2">
-          {currentMode.rewardsXp ? (
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          ) : (
-            <ShieldAlert className="w-4 h-4 text-slate-500" />
-          )}
-          <span className="text-slate-400">Tab Protection:</span>
-          <span
-            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-              currentMode.rewardsXp
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'bg-slate-800 text-slate-400'
+      {/* Bildirim + Aksiyonlar + Alt Bar */}
+      <div className="space-y-2 shrink-0">
+        {feedback && (
+          <div
+            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono flex items-center gap-2 ${
+              feedback.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/40 text-rose-300'
             }`}
           >
-            {currentMode.rewardsXp ? 'ACTIVE' : 'BREAK MODE'}
-          </span>
+            {feedback.type === 'success' ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="truncate">{feedback.text}</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleStart}
+            disabled={saving}
+            className={`flex-1 py-2.5 px-4 rounded-lg font-mono text-xs font-bold tracking-wide flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 ${
+              isRunning
+                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20'
+            }`}
+          >
+            {isRunning ? (
+              <>
+                <Pause className="w-3.5 h-3.5" /> PAUSE
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5" /> FOCUS
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="py-2.5 px-3.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> RESET
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => triggerViolation(true)}
-          className="text-rose-400 hover:text-rose-300 text-[11px] flex items-center gap-1 transition cursor-pointer"
-        >
-          <ShieldAlert className="w-3.5 h-3.5" /> Test Tab Protection
-        </button>
+        <div className="flex items-center justify-between bg-slate-950/80 border border-slate-800/80 rounded-lg px-3 py-1.5 text-[11px] font-mono">
+          <div className="flex items-center gap-1.5">
+            {currentMode.rewardsXp ? (
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            ) : (
+              <ShieldAlert className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            )}
+            <span className="text-slate-400">Tab Protection:</span>
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                currentMode.rewardsXp
+                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-slate-800 text-slate-400'
+              }`}
+            >
+              {currentMode.rewardsXp ? 'ACTIVE' : 'BREAK'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => triggerViolation(true)}
+            className="text-rose-400 hover:text-rose-300 text-[11px] flex items-center gap-1 transition cursor-pointer shrink-0"
+          >
+            <ShieldAlert className="w-3 h-3" /> Test Tab Protection
+          </button>
+        </div>
       </div>
     </section>
   );

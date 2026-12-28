@@ -150,30 +150,29 @@ export default function TaskBoard({ onStatsChange }) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Yeni Görev Ekleme Formu */}
-      <form onSubmit={handleAddTask} className="flex flex-col sm:flex-row gap-2.5">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Sabit Görev Ekleme Barı */}
+      <form onSubmit={handleAddTask} className="flex flex-col sm:flex-row gap-2 shrink-0">
         <input
           type="text"
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="Enter a new daily focus task (e.g., Physics Chapter 3)..."
-          className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+          placeholder="Add new task (Örn: Algorithm Section 3)..."
+          className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
         />
         <button
           type="submit"
           disabled={adding || !newTitle.trim()}
-          className="bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-mono font-bold text-xs sm:text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+          className="bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-mono font-bold text-xs px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>{adding ? 'Adding...' : 'Add Task'}</span>
         </button>
       </form>
 
-      {/* XP Bildirimi veya Hata */}
       {xpToast && (
         <div
-          className={`px-3.5 py-2 rounded-xl border text-xs font-mono flex items-center gap-2 ${
+          className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono flex items-center gap-2 shrink-0 ${
             xpToast.positive
               ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
               : 'bg-amber-500/10 border-amber-500/40 text-amber-300'
@@ -185,140 +184,139 @@ export default function TaskBoard({ onStatsChange }) {
       )}
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/40 text-rose-300 text-[11px] font-mono flex items-center gap-2 shrink-0">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Görev Listesi */}
-      {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-slate-500">
-          Tasks Loading...
-        </div>
-      ) : tasks.length === 0 ? (
-        <div className="py-12 px-4 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
-          <ListTodo className="w-8 h-8 text-slate-600 mx-auto mb-2.5" />
-          <p className="font-mono text-xs text-slate-400">
-            You don't have any daily tasks yet. Add your first task and start earning +15 XP!
-          </p>
-        </div>
-      ) : (
-        <ul className="space-y-2.5">
-          {tasks.map((task) => {
-            const isEditing = editingId === task.id;
-            const isBusy = busyId === task.id;
+      {/* Kendi İçinde Kayan Görev Listesi */}
+      <div className="flex-1 overflow-y-auto custom-scroll pr-1 min-h-0">
+        {loading ? (
+          <div className="py-10 text-center font-mono text-xs text-slate-500">
+            Tasks are loading...
+          </div>
+        ) : tasks.length === 0 ? (
+          <div className="py-10 px-4 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
+            <ListTodo className="w-7 h-7 text-slate-600 mx-auto mb-2" />
+            <p className="font-mono text-xs text-slate-400">
+              You don't have any daily tasks yet. Add your first task and start earning +15 XP.
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {tasks.map((task) => {
+              const isEditing = editingId === task.id;
+              const isBusy = busyId === task.id;
 
-            return (
-              <li
-                key={task.id}
-                className={`group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${
-                  task.isCompleted
-                    ? 'bg-slate-950/50 border-slate-800/60'
-                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  {/* Tamamla Checkbox */}
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => handleToggleComplete(task)}
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${
-                      task.isCompleted
-                        ? 'bg-emerald-500 border-emerald-500 text-slate-950'
-                        : 'border-slate-600 hover:border-indigo-400 bg-slate-900'
-                    }`}
-                  >
-                    {task.isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </button>
+              return (
+                <li
+                  key={task.id}
+                  className={`group flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg border transition ${
+                    task.isCompleted
+                      ? 'bg-slate-950/50 border-slate-800/60'
+                      : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleToggleComplete(task)}
+                      className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition cursor-pointer ${
+                        task.isCompleted
+                          ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                          : 'border-slate-600 hover:border-indigo-400 bg-slate-900'
+                      }`}
+                    >
+                      {task.isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
+                    </button>
 
-                  {/* Görev Metni veya Düzenleme Inputu */}
-                  {isEditing ? (
-                    <div className="flex items-center gap-2 flex-1">
-                      <input
-                        type="text"
-                        autoFocus
-                        value={editingTitle}
-                        onChange={(e) => setEditingTitle(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleSaveEdit(task.id);
-                          if (e.key === 'Escape') setEditingId(null);
+                    {isEditing ? (
+                      <div className="flex items-center gap-1.5 flex-1">
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveEdit(task.id);
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          className="flex-1 bg-slate-900 border border-indigo-500 rounded px-2 py-0.5 text-xs font-mono text-white focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveEdit(task.id)}
+                          className="p-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                          title="Save"
+                        >
+                          <Check className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="p-1 rounded bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                          title="Cancel"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span
+                        className={`text-xs font-mono truncate ${
+                          task.isCompleted
+                            ? 'line-through text-slate-500'
+                            : 'text-slate-100'
+                        }`}
+                      >
+                        {task.title}
+                      </span>
+                    )}
+                  </div>
+
+                  {!isEditing && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                          task.isCompleted
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                            : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                        }`}
+                      >
+                        +15 XP
+                      </span>
+
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => {
+                          setEditingId(task.id);
+                          setEditingTitle(task.title);
                         }}
-                        className="flex-1 bg-slate-900 border border-indigo-500 rounded-lg px-2.5 py-1 text-sm font-mono text-white focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleSaveEdit(task.id)}
-                        className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
-                        title="Save"
+                        title="Edit"
+                        className="p-1 rounded text-slate-500 hover:text-indigo-400 hover:bg-slate-900 transition cursor-pointer"
                       >
-                        <Check className="w-3.5 h-3.5" />
+                        <Pencil className="w-3.5 h-3.5" />
                       </button>
+
                       <button
                         type="button"
-                        onClick={() => setEditingId(null)}
-                        className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
-                        title="Cancel"
+                        disabled={isBusy}
+                        onClick={() => handleDeleteTask(task.id)}
+                        title="Delete"
+                        className="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-slate-900 transition cursor-pointer"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  ) : (
-                    <span
-                      className={`text-sm font-mono truncate ${
-                        task.isCompleted
-                          ? 'line-through text-slate-500'
-                          : 'text-slate-100'
-                      }`}
-                    >
-                      {task.title}
-                    </span>
                   )}
-                </div>
-
-                {/* Sağ Aksiyonlar: +15 XP Rozeti, Düzenle, Sil */}
-                {!isEditing && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                        task.isCompleted
-                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                          : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                      }`}
-                    >
-                      +15 XP
-                    </span>
-
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => {
-                        setEditingId(task.id);
-                        setEditingTitle(task.title);
-                      }}
-                      title="Edit"
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-slate-900 transition cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleDeleteTask(task.id)}
-                      title="Delete"
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-900 transition cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

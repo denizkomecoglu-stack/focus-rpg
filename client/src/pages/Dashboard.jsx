@@ -17,28 +17,27 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6">
-      <div className="max-w-7xl mx-auto space-y-5">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden bg-slate-950 text-slate-100 p-3 flex flex-col">
+      <div className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-3 min-h-0">
         {/* Üst Kahraman & XP Barı */}
         <HeroHeader />
 
-        {/* Ana 2 Kolonlu Yerleşim */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Sol Kolon: Piksel Bitki + Pomodoro Sayacı */}
-          <div className="lg:col-span-5 space-y-5">
+        {/* Tek Ekran 2 Kolonlu Bento Yerleşim */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
+          {/* Sol Kolon: Piksel Bitki + Esnek Odak Sayacı */}
+          <div className="lg:col-span-5 flex flex-col gap-3 min-h-0 overflow-y-auto custom-scroll">
             <CompanionCard />
             <Timer />
           </div>
 
-          {/* Sağ Kolon: Sekmeli Panel */}
-          <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl min-h-[540px]">
-            {/* Sekme Başlıkları ve Tamamlanan Sayacı */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
-              <div className="flex items-center gap-1.5 flex-wrap font-mono text-xs">
+          {/* Sağ Kolon: Sabit Sekme Barı + İç Kaydırmalı İçerik */}
+          <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col min-h-[420px] lg:min-h-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800 shrink-0">
+              <div className="flex items-center gap-1 flex-wrap font-mono text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab('tasks')}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeTab === 'tasks'
                       ? 'bg-indigo-600 text-white font-semibold shadow'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-950'
@@ -51,7 +50,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('pvp')}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeTab === 'pvp'
                       ? 'bg-indigo-600 text-white font-semibold shadow'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-950'
@@ -64,7 +63,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('stats')}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeTab === 'stats'
                       ? 'bg-indigo-600 text-white font-semibold shadow'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-950'
@@ -76,7 +75,7 @@ export default function Dashboard() {
               </div>
 
               {activeTab === 'tasks' && (
-                <span className="text-xs font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-slate-400">
                   Completed:{' '}
                   <strong className="text-emerald-400">
                     {taskStats.completed} / {taskStats.total}
@@ -85,16 +84,13 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Aktif Sekme İçeriği */}
-            {activeTab === 'tasks' && (
-              <TaskBoard onStatsChange={handleTaskStats} />
-            )}
-
-            {activeTab === 'pvp' && <PvpLobby />}
-          
-            {activeTab === 'stats' && 
-              <StatsPanel />
-            }
+            <div className="flex-1 min-h-0">
+              {activeTab === 'tasks' && (
+                <TaskBoard onStatsChange={handleTaskStats} />
+              )}
+              {activeTab === 'pvp' && <PvpLobby />}
+              {activeTab === 'stats' && <StatsPanel />}
+            </div>
           </div>
         </div>
       </div>
