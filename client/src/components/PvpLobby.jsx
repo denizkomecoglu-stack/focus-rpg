@@ -335,7 +335,7 @@ export default function PvpLobby() {
                         </span>
                         {member.streak > 0 && (
                           <span className="text-amber-400">
-                            {' '}• {member.streak}G (+{Math.min(member.streak * 3, 15)})
+                            {' '}• {member.streak}D (+{Math.min(member.streak * 3, 15)})
                           </span>
                         )}
                       </div>
