@@ -8,7 +8,7 @@ const prisma = new PrismaClient();
 // Must logged in for all routes
 router.use(authMiddleware);
 
-//List tasks (GET /api/tasks)
+//List tasks 
 router.get('/', async (req, res) => {
   try {
     const tasks = await prisma.task.findMany({
@@ -22,7 +22,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-//Add new task (POST /api/tasks)
+//Add new task 
 router.post('/', async (req, res) => {
   try {
     const { title } = req.body;
@@ -45,7 +45,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-//Update task (PUT /api/tasks/:id)
+//Update task 
 router.put('/:id', async (req, res) => {
   try {
     // conver the string id to integer

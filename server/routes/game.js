@@ -11,7 +11,7 @@ const duelCooldowns = new Map();
 
 router.use(authMiddleware);
 
-// 1. POMODORO TAMAMLA, XP VE GÜNLÜK SERİ (STREAK) KAZAN (POST /api/game/complete-session)
+// 1. POMODORO 
 router.post('/complete-session', async (req, res) => {
   try {
     const { duration, tabProtection = true } = req.body;
@@ -31,7 +31,7 @@ router.post('/complete-session', async (req, res) => {
     const newLevel = Math.floor(newXp / 100) + 1;
     const leveledUp = newLevel > user.level;
 
-    // Günlük Seri (Streak) Hesaplaması
+    //Streak Calc
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     let newStreak = user.streak;
@@ -95,7 +95,7 @@ router.post('/complete-session', async (req, res) => {
   }
 });
 
-// 2. STATISTICS GET (GET /api/game/stats)
+// 2. STATISTICS
 router.get('/stats', async (req, res) => {
   try {
     const sessions = await prisma.studySession.findMany({
@@ -118,7 +118,7 @@ router.get('/stats', async (req, res) => {
   }
 });
 
-// 3. ARKADAŞ LOBİSİNİ GETİR (GET /api/game/lobby)
+// 3. Friend lobby
 router.get('/lobby', async (req, res) => {
   try {
     const currentUser = await prisma.user.findUnique({
@@ -152,7 +152,7 @@ router.get('/lobby', async (req, res) => {
   }
 });
 
-// 4. DENGELENMİŞ ZAR DESTEKLİ ASENKRON DÜELLO (POST /api/game/duel)
+// 4. Async duel
 router.post('/duel', async (req, res) => {
   try {
     const { targetUserId } = req.body;
@@ -163,7 +163,7 @@ router.post('/duel', async (req, res) => {
       return res.status(400).json({ error: 'Please select a valid opponent.' });
     }
 
-    // Anti-Farm Katmanı 2: Aynı rakibe karşı bekleme süresi kontrolü
+    // Anti-Farm 
     const cooldownKey = `${attackerId}-${defenderId}`;
     const lastDuelTime = duelCooldowns.get(cooldownKey);
     if (lastDuelTime) {
@@ -194,7 +194,7 @@ router.post('/duel', async (req, res) => {
       });
     }
 
-    // Koruma Kalkanı Kontrolü (En az 20 XP şartı)
+    // Shield (min 20xxp)
     if (attacker.xp < 20) {
       return res.status(400).json({
         error: 'You need at least 20 XP to start a duel.',
@@ -206,7 +206,7 @@ router.post('/duel', async (req, res) => {
       });
     }
 
-    // Savaş Matematiği: (Level * 7) + min(Streak * 3, 15) + Zar (1 - 100)
+    // Duel math: (Level * 7) + min(Streak * 3, 15) + Zar (1 - 100)
     const attackerLevelBonus = attacker.level * 7;
     const defenderLevelBonus = defender.level * 7;
 
@@ -228,10 +228,10 @@ router.post('/duel', async (req, res) => {
 
     let baseTransfer = 15;
     if (winnerLead > 0) {
-      // Favori kazandı -> Seviye farkı büyüdükçe ödül düşer (min 5 XP)
+      // Favorite win -> Seviye farkı büyüdükçe ödül düşer (min 5 XP)
       baseTransfer = Math.max(5, 15 - winnerLead * 3);
     } else if (winnerLead < 0) {
-      // Sürpriz zafer -> Seviye farkı büyüdükçe ödül artar (maks 30 XP)
+      // Surprise win (max 30 XP)
       baseTransfer = Math.min(30, 15 + Math.abs(winnerLead) * 4);
     }
 
@@ -261,7 +261,7 @@ router.post('/duel', async (req, res) => {
       }),
     ]);
 
-    // Bekleme süresini kaydet
+    // Save cd
     duelCooldowns.set(cooldownKey, Date.now());
 
     const isUpset = winnerLead < 0;

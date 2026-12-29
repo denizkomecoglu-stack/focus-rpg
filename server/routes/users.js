@@ -62,7 +62,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// 2. GİRİŞ YAP (POST /api/users/login)
+// 2. GİRİŞ YAP 
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
